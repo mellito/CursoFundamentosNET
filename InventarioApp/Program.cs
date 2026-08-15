@@ -2,13 +2,29 @@
 // SISTEMA DE INVENTARIO - Clase 1.1
 // Estado: Mensaje de bienvenida
 // ============================================================
-
+/*
 using System.Reflection;
+
+
+
+int cantidadProductos = 0;
+decimal valorTotalDelInventario = 0.00m;
+bool sistemaActivo = true;
+
+MostarBanner();
+bool continuar = true;
+
+while (continuar)
+{
+
+}
+
+
 
 var assembly = Assembly.GetExecutingAssembly();
 var version = assembly.GetName().Version;
 
-MostarBanner();
+
 
 if (args.Length > 0)
 {
@@ -31,13 +47,6 @@ if (args.Length > 0)
             break;
     }
 }
-
-int cantidadProductos = 0;
-decimal valorTotalDelInventario = 0.00m;
-bool sistemaActivo = true;
-string nombreSistema = "Sistema de Gestion de Inventario";
-
-/*
 string? nombre = null;
 int longitud = nombre.Length;
 Console.WriteLine($"La longitud del nombre es: {longitud}");
@@ -52,7 +61,7 @@ int? longitud = entrada?.Length;
 string comandoLimpio = string.IsNullOrWhiteSpace(entrada) ? "salir" : entrada.Trim().ToLower();
 Console.WriteLine($"Longitud: {longitud ?? 0}");
 Console.WriteLine($"Comando: {comandoLimpio}");
-*/
+
 
 
 Console.WriteLine("Estado del sistema");
@@ -113,7 +122,7 @@ while (sistemaActivo)
     }
 }
 
-/*
+
 Console.Write("Ingrese un comando o ingrese salir para terminar: ");
 string? comandoSalir = Console.ReadLine();
 
@@ -132,7 +141,7 @@ Console.WriteLine("Metadatos configurados");
 Console.WriteLine();
 Console.WriteLine("Proximo paso: Agregar argumentos CL y configuracion de repositorio en github");
 Console.WriteLine("==========================================");
-*/
+
 // Funciones
 
 void MostarBanner()
@@ -141,7 +150,6 @@ void MostarBanner()
     Console.WriteLine("    SISTEMA DE GESTIÓN DE INVENTARIO      ");
     Console.WriteLine("==========================================");
     Console.WriteLine();
-    Console.WriteLine($"Version: {version}");
     Console.WriteLine($"Plataforma: {Environment.OSVersion}");
     Console.WriteLine($".NET Version: {Environment.Version}");
     Console.WriteLine();
@@ -158,4 +166,101 @@ void MostrarAyuda()
     Console.WriteLine("EJEMPLOS:");
     Console.WriteLine(" dotnet run -- --help");
     Console.WriteLine(" dotnet run -- --version");
+}
+
+void MostrarMenu()
+{
+
+}
+
+var repository = new InMemoryProductoRepository();
+
+Producto laptop = ProductoFactory.Crear(nombre: "Laptop Dell XPS 13", precio: 1200, cantidad: 5, CategoriaProducto.Electronica);
+Producto mouse = ProductoFactory.Crear(nombre: "Mouse Logitech MX Master", precio: 99, cantidad: 20, CategoriaProducto.Electronica);
+Producto teclado = ProductoFactory.Crear(nombre: "Teclado Mecánico", precio: 150, cantidad: 3, CategoriaProducto.Electronica);
+Producto silla = ProductoFactory.Crear(nombre: "Silla Ergonómica Herman Miller", precio: 500, cantidad: 8, CategoriaProducto.Muebles);
+Producto escritorio = ProductoFactory.Crear(nombre: "Escritorio Stand-up", precio: 300, cantidad: 2, CategoriaProducto.Muebles);
+
+repository.Agregar(laptop);
+repository.Agregar(mouse);
+repository.Agregar(teclado);
+repository.Agregar(silla);
+repository.Agregar(escritorio);
+
+Console.WriteLine($"Productos agregados: {repository.Cantidad}");
+
+IEnumerable<Producto> electronicos = repository.BuscarCategoria(CategoriaProducto.Electronica);
+Console.WriteLine($"Productos electronicos: {electronicos.Count()}");
+
+foreach (Producto producto in electronicos)
+{
+    Console.WriteLine($" {producto.Nombre} : {producto.Precio:C2}");
+}
+
+IEnumerable<Producto> conMouse = repository.BuscarNombre("mouse");
+Console.WriteLine($"\nProductos con mouse: {conMouse.Count()}");
+
+foreach (Producto producto in conMouse)
+{
+    Console.WriteLine($" {producto.Nombre} : {producto.Precio:C2}");
+}
+
+IEnumerable<string> nombres = repository.ObtenerNombres();
+Console.WriteLine($"\nTodos los nombres de los productos: {string.Join(", ", nombres)}");
+
+bool hayStockBajo = repository.HayStockBajo();
+Console.WriteLine($"\nHay stock bajo: {hayStockBajo}");
+var FileManager = new FileManager();
+string contenido = "inventario Actualizado";
+FileManager.Escribir("inventario.txt", contenido);
+
+string leerContenido = FileManager.Leer("inventario.txt");
+Console.WriteLine(contenido);
+*/
+
+using InventarioApp.src.Factory;
+using InventarioApp.src.Infrastructure;
+using InventarioApp.src.Models;
+using InventarioApp.src.Repositories;
+
+
+
+
+Console.WriteLine("====================== Prueba integración JSON ====================");
+
+var almacenamiento = new JsonInventarioStorage();
+var productos = new List<Producto>
+{
+    new Producto
+    {
+        Id = 1,
+        Nombre = "Laptop",
+        Precio = 999.99m,
+        Cantidad = 10,
+        Categoria = CategoriaProducto.Electronica,
+        Estado = EstadoProducto.Activo
+    },
+    new Producto
+    {
+        Id = 2,
+        Nombre = "Camiseta",
+        Precio = 19.99m,
+        Cantidad = 50,
+        Categoria = CategoriaProducto.Ropa,
+        Estado = EstadoProducto.Activo
+    }
+};
+
+string ruta = "inventario.json";
+almacenamiento.CrearBackup(ruta);
+almacenamiento.Guardar(productos, ruta);
+
+Console.WriteLine("Inventario guardado correctamente");
+
+var productosCargados = almacenamiento.Cargar(ruta);
+
+Console.WriteLine("Inventario cargado correctamente:");
+foreach (var p in productosCargados)
+{
+    Console.WriteLine($"ID: {p.Id}, Nombre: {p.Nombre}, Precio: {p.Precio}, Cantidad: {p.Cantidad}, Categoria: {p.Categoria}, Estado: {p.Estado}");
 }

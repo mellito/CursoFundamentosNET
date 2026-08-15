@@ -1,0 +1,22 @@
+[
+  {
+    "id": 1,
+    "nombre": "Laptop",
+    "precio": 999.99,
+    "cantidad": 10,
+    "categoria": "Electronica",
+    "estado": "Activo",
+    "fechaRegistro": "2026-08-14T16:33:12.479035-05:00",
+    "valorTotal": 9999.90
+  },
+  {
+    "id": 2,
+    "nombre": "Camiseta",
+    "precio": 19.99,
+    "cantidad": 50,
+    "categoria": "Ropa",
+    "estado": "Activo",
+    "fechaRegistro": "2026-08-14T16:33:12.4825153-05:00",
+    "valorTotal": 999.50
+  }
+]
